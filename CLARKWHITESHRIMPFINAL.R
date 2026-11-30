@@ -8422,5 +8422,124 @@ ggplot(
   ) 
 
 
+# ------------------------------------------------------------
+ # Map of site locations for BTRW and BCHS100 with site numbers
+# ------------------------------------------------------------
+
+library(ggrepel)
+
+sites_unique <- spatial_sf %>%
+  st_drop_geometry() %>%
+  filter(!is.na(longitude), !is.na(latitude)) %>%
+  group_by(Site, Gear) %>%
+  summarise(
+    longitude = median(longitude),
+    latitude = median(latitude),
+    .groups = "drop"
+  )
+
+sites_unique_sf <- st_as_sf(
+  sites_unique,
+  coords = c("longitude", "latitude"),
+  crs = 4326,
+  remove = FALSE
+)
+
+
+fig_sites <- ggplot() +
+  
+  annotation_map_tile(
+    type = "osm",
+    zoomin = 0
+  ) +
+  
+  geom_sf(
+    data = sites_unique_sf,
+    aes(color = Gear, shape = Gear),
+    size = 2.8
+  ) +
+  
+  geom_text_repel(
+    data = sites_unique,
+    aes(
+      x = longitude,
+      y = latitude,
+      label = Site,
+      color = Gear
+    ),
+    size = 2.8,
+    box.padding = 0.35,
+    point.padding = 0.3,
+    min.segment.length = 0,
+    segment.color = "grey40",
+    segment.size = 0.3,
+    max.overlaps = Inf,
+    max.iter = 50000,
+    max.time = 5,
+    force = 2,
+    seed = 123,
+    show.legend = FALSE
+  ) +
+  
+  scale_color_manual(
+    values = c(
+      "BTRW" = "#0072B2",
+      "BCHS100" = "#D55E00"
+    ),
+    labels = c(
+      "BTRW" = "Bottom trawl",
+      "BCHS100" = "Beach seine"
+    )
+  ) +
+  
+  scale_shape_manual(
+    values = c(
+      "BTRW" = 16,
+      "BCHS100" = 17
+    ),
+    labels = c(
+      "BTRW" = "Bottom trawl",
+      "BCHS100" = "Beach seine"
+    )
+  ) +
+  
+  annotation_scale(
+    location = "bl",
+    width_hint = 0.25
+  ) +
+  
+  annotation_north_arrow(
+    location = "tl",
+    style = north_arrow_fancy_orienteering
+  ) +
+  
+  coord_sf(
+    crs = st_crs(4326),
+    xlim = range(sites_unique$longitude) + c(-0.035, 0.035),
+    ylim = range(sites_unique$latitude) + c(-0.025, 0.025),
+    expand = FALSE
+  ) +
+  
+  labs(
+    x = "Longitude",
+    y = "Latitude",
+    color = "Sampling gear",
+    shape = "Sampling gear"
+  ) +
+  
+  theme_bw() +
+  
+  theme(
+    legend.position = "bottom",
+    legend.title = element_text(size = 11),
+    legend.text = element_text(size = 10),
+    axis.title = element_text(size = 11),
+    panel.grid = element_blank()
+  )
+
+fig_sites
+
+
+
 
 
