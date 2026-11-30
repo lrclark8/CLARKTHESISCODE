@@ -8321,23 +8321,23 @@ salinity_predictions_df %>%
 
 prelim_occurrence <- fall_1990_2018 %>%
   mutate(
-    Period = if_else(Year <= 2007,
-                     "1990–2007",
-                     "2008–2018")
+    Period = case_when(
+      between(Year, 1990, 2007) ~ "1990–2007",
+      between(Year, 2008, 2012) ~ "2008–2012",
+      between(Year, 2013, 2018) ~ "2013–2018"
+    )
   ) %>%
   group_by(Period, Gear) %>%
   summarise(
     total_events = n(),
     positive_events = sum(presence, na.rm = TRUE),
     total_abundance = sum(abundance, na.rm = TRUE),
-    occurrence_percent = round(
-      100 * positive_events / total_events, 2
-    ),
+    occurrence_percent = round(100 * positive_events / total_events, 2),
     .groups = "drop"
   )
 
-
 print(prelim_occurrence)
+
 
 ##Annual occurrence percentages and graph###
 
@@ -8363,7 +8363,7 @@ annual_occurrence_sep_oct %>%
   print(n = Inf)
 
 
-fall_1990_2018 %>%
+area <- fall_1990_2018 %>%
   filter(
     Gear == "BCHS100",
     Year <= 2007
@@ -8377,6 +8377,77 @@ fall_1990_2018 %>%
     mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
   )
 
+View(area) 
+
+
+area <- fall_1990_2018 %>%
+  filter(
+    Gear == "BCHS100",
+    Year <= 2007
+  ) %>%
+  group_by(Year) %>%
+  summarise(
+    mean_area_m2 = mean(area_covered, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  summarise(
+    mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
+  )
+
+View(area) 
+
+
+area2 <- fall_1990_2018 %>%
+  filter(
+    Gear == "BCHS100",
+    Year > 2007
+  ) %>%
+  group_by(Year) %>%
+  summarise(
+    mean_area_m2 = mean(area_covered, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  summarise(
+    mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
+  )
+
+View(area2)  
+
+
+
+area3 <- fall_1990_2018 %>%
+  filter(
+    Gear == "BTRW",
+    Year <= 2007
+  ) %>%
+  group_by(Year) %>%
+  summarise(
+    mean_area_m2 = mean(area_covered, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  summarise(
+    mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
+  )
+
+View(area3) 
+
+
+
+area4 <- fall_1990_2018 %>%
+  filter(
+    Gear == "BTRW",
+    Year > 2007
+  ) %>%
+  group_by(Year) %>%
+  summarise(
+    mean_area_m2 = mean(area_covered, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  summarise(
+    mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
+  )
+
+View(area4) 
 
 
 ggplot(
