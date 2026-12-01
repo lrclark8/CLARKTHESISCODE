@@ -8611,6 +8611,45 @@ fig_sites <- ggplot() +
 fig_sites
 
 
+# ------------------------------------------------------------
+# Catch abundance by sites over time
+# ------------------------------------------------------------
 
+
+library(dplyr)
+library(ggplot2)
+
+reference_sites <- site_coordinates %>%
+  transmute(Site = trimws(as.character(Site)))
+
+site_period_rate_ref <- site_catch_rate %>%
+  mutate(
+    Site = trimws(as.character(Site)),
+    Period = if_else(Year < 2008, "1990–2007", "2008–2018")
+  ) %>%
+  semi_join(reference_sites, by = "Site", na_matches = "never") %>%
+  filter(is.finite(total_area_m2), total_area_m2 > 0) %>%
+  group_by(Site, Period) %>%
+  summarise(
+    shrimp_per_1000_m2 = 1000 * sum(total_shrimp) / sum(total_area_m2),
+    .groups = "drop"
+  )
+
+ggplot(site_period_rate_ref,
+       aes(x = Site, y = shrimp_per_1000_m2, fill = Period)) +
+  geom_col(position = position_dodge(width = 0.8, preserve = "single"),
+           width = 0.75) +
+  scale_fill_manual(values = c("1990–2007" = "red",
+                               "2008–2018" = "navy")) +
+  labs(
+    x = "Trawl Site",
+    y = "White Shrimp per 1,000 m² Trawled",
+    fill = "Period"
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "top"
+  )
 
 
