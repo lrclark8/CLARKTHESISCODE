@@ -1266,23 +1266,40 @@ fig_spatial_1990_2018 <- ggplot() +
   theme(
     panel.spacing = unit(0.6, "in"),
     
+    # X-axis tick labels
     axis.text.x = element_text(
-      size = 9,
+      size = 14,
       angle = 45,
       hjust = 1
     ),
     
-    strip.text = element_text(
-      face = "bold",
-      size = 12
+    # Y-axis tick labels
+    axis.text.y = element_text(
+      size = 14
     ),
     
-    plot.caption = element_text(
-      size = 10,
-      hjust = 0.5,
-      margin = margin(t = 12)
+    # Axis titles
+    axis.title.x = element_text(size = 16),
+    axis.title.y = element_text(size = 16),
+    
+    # Legend titles and labels
+    legend.title = element_text(size = 16, face = "bold"),
+    legend.text = element_text(size = 14),
+    
+    # Facet titles
+    strip.text = element_text(
+      face = "bold",
+      size = 15
     )
   )
+
+    # ),
+    # 
+    # # Figure caption
+    # plot.caption = element_text(
+    #   size = 10,
+    #   hjust = 0.5,
+    #   margin = margin(t = 12)
 
 # Display map
 fig_spatial_1990_2018
@@ -8613,11 +8630,11 @@ ggplot(site_period_rate_ref,
   ) +
   theme_classic(base_size = 15) +
   theme(
-    axis.text.x = element_text(size = 13, angle = 45, hjust = 1),
-    axis.text.y = element_text(size = 13),
-    axis.title = element_text(size = 16),
-    legend.title = element_text(size = 14),
-    legend.text = element_text(size = 13),
+    axis.text.x = element_text(size = 15, angle = 45, hjust = 1),
+    axis.text.y = element_text(size = 15),
+    axis.title = element_text(size = 17),
+    legend.title = element_text(size = 16),
+    legend.text = element_text(size = 16),
     legend.position = "top",
     plot.title = element_text(size = 18)
   )
