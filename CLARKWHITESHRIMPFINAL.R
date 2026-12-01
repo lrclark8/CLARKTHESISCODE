@@ -4921,24 +4921,20 @@ ggplot(
   length_individual_btrw,
   aes(x = factor(Year), y = length_mm)
 ) +
-  geom_boxplot(fill = "lightblue",
-               outlier.shape = NA) +
-  geom_jitter(
-    width = 0.15,
-    alpha = 0.4,
-    size = 1.5
-  ) +
+  geom_boxplot(fill = "lightblue", outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.4, size = 1.5) +
   labs(
     x = "Year",
     y = "Individual shrimp length (mm)"
   ) +
-  theme_classic() +
+  theme_classic(base_size = 16) +
   theme(
-    axis.text.x = element_text(
-      angle = 45,
-      hjust = 1
-    )
+    axis.title = element_text(size = 18),
+    axis.text = element_text(size = 14),
+    axis.text.x = element_text(angle = 45, hjust = 1)
   )
+
+
 
 #Individual length by month
 ggplot(
