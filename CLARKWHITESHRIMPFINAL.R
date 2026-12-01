@@ -8652,4 +8652,11 @@ ggplot(site_period_rate_ref,
     legend.position = "top"
   )
 
+btrw_sites <- fall_1990_2018 %>%
+  filter(Gear == "BTRW", !is.na(Site)) %>%
+  count(Site, name = "sampling_events") %>%
+  arrange(Site)
+
+print(btrw_sites, n = Inf)
+
 
