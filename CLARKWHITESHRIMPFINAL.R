@@ -4921,7 +4921,8 @@ ggplot(
   length_individual_btrw,
   aes(x = factor(Year), y = length_mm)
 ) +
-  geom_boxplot(outlier.shape = NA) +
+  geom_boxplot(fill = "lightblue",
+               outlier.shape = NA) +
   geom_jitter(
     width = 0.15,
     alpha = 0.4,
@@ -5512,7 +5513,12 @@ fig_ind_length_distribution <- ggplot(
     x = "Individual shrimp length (mm)",
     y = "Frequency"
   ) +
-  theme_bw()
+  theme_bw(base_size = 16) +
+  theme(
+    axis.title = element_text(size = 18),
+    axis.text  = element_text(size = 14),
+    strip.text = element_text(size = 17, face = "bold")
+  )
 
 fig_ind_length_distribution 
 
@@ -8363,91 +8369,56 @@ annual_occurrence_sep_oct %>%
   print(n = Inf)
 
 
-area <- fall_1990_2018 %>%
+
+annual_area <- fall_1990_2018 %>%
   filter(
-    Gear == "BCHS100",
-    Year <= 2007
+    Gear %in% c("BCHS100", "BTRW"),
+    Month %in% c(9, 10),
+    between(Year, 1990, 2018)
   ) %>%
-  group_by(Year) %>%
+  mutate(
+    Period = case_when(
+      Year <= 2007 ~ "1990–2007",
+      Year <= 2012 ~ "2008–2012",
+      TRUE         ~ "2013–2018"
+    ),
+    # Treat missing or nonpositive sampled areas as unavailable.
+    valid_area_m2 = if_else(
+      is.finite(area_covered) & area_covered > 0,
+      area_covered,
+      NA_real_
+    )
+  ) %>%
+  group_by(Period, Gear, Year) %>%
   summarise(
-    mean_area_m2 = mean(area_covered, na.rm = TRUE),
+    sampling_events = n(),
+    events_with_area = sum(!is.na(valid_area_m2)),
+    mean_area_m2 = if (events_with_area > 0) {
+      mean(valid_area_m2, na.rm = TRUE)
+    } else {
+      NA_real_
+    },
     .groups = "drop"
-  ) %>%
-  summarise(
-    mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
   )
 
-View(area) 
 
 
-area <- fall_1990_2018 %>%
-  filter(
-    Gear == "BCHS100",
-    Year <= 2007
-  ) %>%
-  group_by(Year) %>%
+period_area <- annual_area %>%
+  group_by(Period, Gear) %>%
   summarise(
-    mean_area_m2 = mean(area_covered, na.rm = TRUE),
+    years_with_area = sum(!is.na(mean_area_m2)),
+    sampling_events = sum(sampling_events),
+    events_with_area = sum(events_with_area),
+    mean_annual_area_m2 = if (years_with_area > 0) {
+      mean(mean_area_m2, na.rm = TRUE)
+    } else {
+      NA_real_
+    },
     .groups = "drop"
   ) %>%
-  summarise(
-    mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
-  )
+  arrange(Period, Gear)
 
-View(area) 
-
-
-area2 <- fall_1990_2018 %>%
-  filter(
-    Gear == "BCHS100",
-    Year > 2007
-  ) %>%
-  group_by(Year) %>%
-  summarise(
-    mean_area_m2 = mean(area_covered, na.rm = TRUE),
-    .groups = "drop"
-  ) %>%
-  summarise(
-    mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
-  )
-
-View(area2)  
-
-
-
-area3 <- fall_1990_2018 %>%
-  filter(
-    Gear == "BTRW",
-    Year <= 2007
-  ) %>%
-  group_by(Year) %>%
-  summarise(
-    mean_area_m2 = mean(area_covered, na.rm = TRUE),
-    .groups = "drop"
-  ) %>%
-  summarise(
-    mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
-  )
-
-View(area3) 
-
-
-
-area4 <- fall_1990_2018 %>%
-  filter(
-    Gear == "BTRW",
-    Year > 2007
-  ) %>%
-  group_by(Year) %>%
-  summarise(
-    mean_area_m2 = mean(area_covered, na.rm = TRUE),
-    .groups = "drop"
-  ) %>%
-  summarise(
-    mean_annual_area = mean(mean_area_m2, na.rm = TRUE)
-  )
-
-View(area4) 
+View(period_area)
 
 
 ggplot(
@@ -8616,8 +8587,6 @@ fig_sites
 # ------------------------------------------------------------
 
 
-library(dplyr)
-library(ggplot2)
 
 reference_sites <- site_coordinates %>%
   transmute(Site = trimws(as.character(Site)))
@@ -8646,10 +8615,15 @@ ggplot(site_period_rate_ref,
     y = "White Shrimp per 1,000 m² Trawled",
     fill = "Period"
   ) +
-  theme_classic() +
+  theme_classic(base_size = 15) +
   theme(
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    legend.position = "top"
+    axis.text.x = element_text(size = 13, angle = 45, hjust = 1),
+    axis.text.y = element_text(size = 13),
+    axis.title = element_text(size = 16),
+    legend.title = element_text(size = 14),
+    legend.text = element_text(size = 13),
+    legend.position = "top",
+    plot.title = element_text(size = 18)
   )
 
 btrw_sites <- fall_1990_2018 %>%
